@@ -156,47 +156,128 @@ GT_t.WSN_t[20] = WSN_20;
 
 -- weapon systems goes here
 
+declare_weapon({
+	category 				= CAT_SHELLS,
+	name 					= "CVN6590_Phalanx_CIWS_MK244_APDS", 
+	user_name 				= _("20 mm APDS ELC"),
+	model_name    			= "tracer_bullet_red",
+	v0    					= 1100.0,
+	Dv0   					= 0.0080,
+	Da0     				= 0.0008,
+	Da1            			= 0.0,
+	mass           			= 0.98,
+	round_mass     			= 0.300,
+	cartridge_mass 			= 0.150,		
+	explosive      			= 0.0,			
+	AP_cap_caliber 			= 20.0,
+	subcalibre     			= true,
+	piercing_mass 			= 0.150,
+	life_time      			= 10,
+	caliber        			= 20.0,
+	s              			= 0.0,
+	j              			= 0.0,
+	l              			= 0.0,
+	charTime       			= 0,
+	cx             			= {0.5,1.27,0.70,0.200,2.30},
+	k1             			= 2.0e-08,
+	tracer_on      = 0,
+	tracer_off     = 4,
+	scale_tracer   = 1,
+	cartridge 				= 0,	
+});
+
+-------------------------------------------------------------------------------------------------
+--   Phalanx  Ammo   
+-------------------------------------------------------------------------------------------------
+
+GT_t.LN_t.CVN6590_Phalanx_CIWS = {name = "CVN6590 Phalanx CIWS", display_name = _("CVN6590 Phalanx CIWS")}; 
+GT_t.LN_t.CVN6590_Phalanx_CIWS.type = 3;
+GT_t.LN_t.CVN6590_Phalanx_CIWS.distanceMin = 0
+GT_t.LN_t.CVN6590_Phalanx_CIWS.distanceMax = 3000
+GT_t.LN_t.CVN6590_Phalanx_CIWS.max_trg_alt = 3000
+GT_t.LN_t.CVN6590_Phalanx_CIWS.reactionTime = 1.0
+GT_t.LN_t.CVN6590_Phalanx_CIWS.reflection_limit = 0.02;
+GT_t.LN_t.CVN6590_Phalanx_CIWS.beamWidth = math.rad(90);
+GT_t.LN_t.CVN6590_Phalanx_CIWS.sensor = {}
+set_recursive_metatable(GT_t.LN_t.CVN6590_Phalanx_CIWS.sensor, GT_t.WSN_t[5]) 
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL = {}
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1] = {}
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1].ammo_capacity = 155
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1].switch_on_delay = 1.0;
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1].shell_name = {"CVN6590_Phalanx_CIWS_MK244_APDS"};
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1].shot_delay = 60/4500; 
+GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1].reload_time = 1.0;
+GT_t.LN_t.CVN6590_Phalanx_CIWS.BR = { {pos = {2, 0, 0} } }
+for i=2,10 do
+    GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[i] = {};
+    set_recursive_metatable(GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[i], GT_t.LN_t.CVN6590_Phalanx_CIWS.PL[1]);
+end;
+
 -------------------------------------------------------------------------------------------------
 --   CIWS turret 
 -------------------------------------------------------------------------------------------------
 ws = GT_t.inc_ws();
 GT.WS[ws] = {}
-set_recursive_metatable(GT.WS[ws], GT_t.WS_t.phalanx )
 GT.WS[ws].area = 'Island'
 GT.WS[ws].center = 'CENTER_TURRET_01'
 GT.WS[ws].drawArgument1 = 1111
 GT.WS[ws].drawArgument2 = 1112
-GT.WS[ws].angles[1][1] = math.rad(135);
-GT.WS[ws].angles[1][2] = math.rad(-5);
+GT.WS[ws].angles = {
+                    {math.rad(135), math.rad(-5), math.rad(-25), math.rad(85)},
+                    };
+GT.WS[ws].omegaY = math.rad(115)
+GT.WS[ws].omegaZ = math.rad(115)
+GT.WS[ws].pidY = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].pidZ = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].stabilizer = true;
 GT.WS[ws].reference_angle_Y = math.rad(90);
-GT.WS[ws].LN[1].fireAnimationArgument = 1113;
-GT.WS[ws].LN[1].BR[1].connector_name = 'P1_1'
+
+__LN = add_launcher(GT.WS[ws], GT_t.LN_t.CVN6590_Phalanx_CIWS);
+__LN.BR = {{ connector_name = 'P1_1', 
+							recoilArgument = 1113,
+							recoilTime = 0.1 }} 
 
 ws = GT_t.inc_ws();
 GT.WS[ws] = {}
-set_recursive_metatable(GT.WS[ws], GT_t.WS_t.phalanx )
 GT.WS[ws].area = 'Island'
 GT.WS[ws].center = 'CENTER_TURRET_02'
 GT.WS[ws].drawArgument1 = 1121
 GT.WS[ws].drawArgument2 = 1122
-GT.WS[ws].angles[1][1] = math.rad(0);
-GT.WS[ws].angles[1][2] = math.rad(-180);
+GT.WS[ws].angles = {
+                    {math.rad(0), math.rad(-180), math.rad(-25), math.rad(85)},
+                    };
+GT.WS[ws].omegaY = math.rad(115)
+GT.WS[ws].omegaZ = math.rad(115)
+GT.WS[ws].pidY = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].pidZ = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].stabilizer = true;
 GT.WS[ws].reference_angle_Y = math.rad(-90);
-GT.WS[ws].LN[1].fireAnimationArgument = 1123;
-GT.WS[ws].LN[1].BR[1].connector_name = 'P2_1'
+
+__LN = add_launcher(GT.WS[ws], GT_t.LN_t.CVN6590_Phalanx_CIWS);
+__LN.BR = {{ connector_name = 'P2_1', 
+							recoilArgument = 1123,
+							recoilTime = 0.1 }} 
 
 ws = GT_t.inc_ws();
 GT.WS[ws] = {}
-set_recursive_metatable(GT.WS[ws], GT_t.WS_t.phalanx )
 GT.WS[ws].area = 'Island'
 GT.WS[ws].center = 'CENTER_TURRET_03'
 GT.WS[ws].drawArgument1 = 1131
 GT.WS[ws].drawArgument2 = 1132
-GT.WS[ws].angles[1][1] = math.rad(-90);
-GT.WS[ws].angles[1][2] = math.rad(45);
+GT.WS[ws].angles = {
+                    {math.rad(-90), math.rad(45), math.rad(-25), math.rad(85)},
+                    };
+GT.WS[ws].omegaY = math.rad(115)
+GT.WS[ws].omegaZ = math.rad(115)
+GT.WS[ws].pidY = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].pidZ = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].stabilizer = true;
 GT.WS[ws].reference_angle_Y = math.rad(180);
-GT.WS[ws].LN[1].fireAnimationArgument = 1133;
-GT.WS[ws].LN[1].BR[1].connector_name = 'P3_1'
+
+__LN = add_launcher(GT.WS[ws], GT_t.LN_t.CVN6590_Phalanx_CIWS);
+__LN.BR = {{ connector_name = 'P3_1', 
+							recoilArgument = 1133,
+							recoilTime = 0.1 }} 
 
 -------------------------------------------------------------------------------------------------
 --   SEA SPARROW  

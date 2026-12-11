@@ -145,6 +145,33 @@ GT_t.LN_t.ship_mk45_127mm.PL[1] = {
 							shot_delay = 3.75,
 							ammo_capacity = 352,
 						}
+
+-------------------------------------------------------------------------------------------------
+--   Phalanx  Ammo   
+-------------------------------------------------------------------------------------------------
+
+GT_t.LN_t.ABurke_Phalanx_CIWS = {name = "ABurke Phalanx CIWS", display_name = _("ABurke Phalanx CIWS")}; 
+GT_t.LN_t.ABurke_Phalanx_CIWS.type = 3;
+GT_t.LN_t.ABurke_Phalanx_CIWS.distanceMin = 0
+GT_t.LN_t.ABurke_Phalanx_CIWS.distanceMax = 3000
+GT_t.LN_t.ABurke_Phalanx_CIWS.max_trg_alt = 3000
+GT_t.LN_t.ABurke_Phalanx_CIWS.reactionTime = 1.0
+GT_t.LN_t.ABurke_Phalanx_CIWS.reflection_limit = 0.02;
+GT_t.LN_t.ABurke_Phalanx_CIWS.beamWidth = math.rad(90);
+GT_t.LN_t.ABurke_Phalanx_CIWS.sensor = {}
+set_recursive_metatable(GT_t.LN_t.ABurke_Phalanx_CIWS.sensor, GT_t.WSN_t[5]) 
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL = {}
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1] = {}
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1].ammo_capacity = 155
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1].switch_on_delay = 1.0;
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1].shell_name = {"ABurke_Phalanx_CIWS_MK244_APDS"};
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1].shot_delay = 60/4500; 
+GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1].reload_time = 1.0;
+GT_t.LN_t.ABurke_Phalanx_CIWS.BR = { {pos = {2, 0, 0} } }
+for i=2,10 do
+    GT_t.LN_t.ABurke_Phalanx_CIWS.PL[i] = {};
+    set_recursive_metatable(GT_t.LN_t.ABurke_Phalanx_CIWS.PL[i], GT_t.LN_t.ABurke_Phalanx_CIWS.PL[1]);
+end;
 ---------------------------------------------------- MK45 5"54 Main Guns ---------------------------------------------
 --Front turret;
 --GT.WS[1].LN[1]
@@ -173,35 +200,48 @@ __LN.BR = {{ connector_name = 'POINT_MK45_1',
 							recoilArgument = 1113,
 							recoilTime = 0.2 }};
 -------------------------------------------------------- MK15 CIWS System -------------------------------------------
-
--- CIWS Phalanxs
 --GT.WS[2].LN[1]
 ws = GT_t.inc_ws();
 GT.WS[ws] = {}
-set_recursive_metatable(GT.WS[ws], GT_t.WS_t.phalanx )
 GT.WS[ws].area = 'CIWS1'
 GT.WS[ws].center = 'CENTER_TURRET_2'
 GT.WS[ws].drawArgument1 = 1211
 GT.WS[ws].drawArgument2 = 1212
-GT.WS[ws].angles[1][1] = math.rad(115);
-GT.WS[ws].angles[1][2] = math.rad(-115);
+GT.WS[ws].angles = {
+                    {math.rad(115), math.rad(-115), math.rad(-25), math.rad(85)},
+                    };
+GT.WS[ws].omegaY = math.rad(115)
+GT.WS[ws].omegaZ = math.rad(115)
+GT.WS[ws].pidY = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].pidZ = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].stabilizer = true;
 GT.WS[ws].reference_angle_Y = math.rad(0);
-GT.WS[ws].LN[1].fireAnimationArgument = 1213;
-GT.WS[ws].LN[1].BR[1].connector_name = 'POINT_CIWS_1'
 
+__LN = add_launcher(GT.WS[ws], GT_t.LN_t.ABurke_Phalanx_CIWS);
+__LN.BR = {{ connector_name = 'POINT_CIWS_1', 
+							recoilArgument = 1213,
+							recoilTime = 0.1 }} 
 --GT.WS[3].LN[1]
 ws = GT_t.inc_ws();
 GT.WS[ws] = {}
-set_recursive_metatable(GT.WS[ws], GT_t.WS_t.phalanx )
 GT.WS[ws].area = 'CIWS2'
 GT.WS[ws].center = 'CENTER_TURRET_3'
 GT.WS[ws].drawArgument1 = 1221
 GT.WS[ws].drawArgument2 = 1222
-GT.WS[ws].angles[1][1] = math.rad(-42);
-GT.WS[ws].angles[1][2] = math.rad(42);
+GT.WS[ws].angles = {
+                    {math.rad(-42), math.rad(42), math.rad(-25), math.rad(85)},
+                    };
+GT.WS[ws].omegaY = math.rad(115)
+GT.WS[ws].omegaZ = math.rad(115)
+GT.WS[ws].pidY = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].pidZ = {p=300, i = 0.05, d = 10.0, inn = 1000};
+GT.WS[ws].stabilizer = true;
 GT.WS[ws].reference_angle_Y = math.rad(180);
-GT.WS[ws].LN[1].fireAnimationArgument = 1223;
-GT.WS[ws].LN[1].BR[1].connector_name = 'POINT_CIWS_2'
+
+__LN = add_launcher(GT.WS[ws], GT_t.LN_t.ABurke_Phalanx_CIWS);
+__LN.BR = {{ connector_name = 'POINT_CIWS_2', 
+							recoilArgument = 1223,
+							recoilTime = 0.1 }} 
 
 ------------------------------------------- RGM-84 Harpoon Launchers ---------------------------------------------------
 --GT.WS[4].LN[1]
